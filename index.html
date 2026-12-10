@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Разговорник</title>
 <meta name="claude:search" content="Разговорник: игра для пары или друзей. Карты дают роли и выдуманную ситуацию из разных вселенных, идеи можно листать и смахивать вправо или влево, а потом обсуждать: каждый тайно пишет ответ, затем оба открываются и идут наводящие вопросы. Светлая лавандовая страница с приветствием на градиенте, цветными плашками вселенных и оглавлением из карточек по две в ряд.">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.__tgInit&&window.__tgInit()"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
@@ -227,11 +227,18 @@ let history=store.get("aeb-hist3",[]);
 let current=null,phase="front",answers=["",""],qi=0;
 
 const $=id=>document.getElementById(id);
-const TG=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?window.Telegram.WebApp:null;
+let TG=null;
 const BOT_LINK="https://t.me/razzgovornik_bot/razgovornik";
 const haptic=t=>{try{TG&&TG.HapticFeedback.impactOccurred(t||"light")}catch(e){}};
-if(TG){try{TG.ready();TG.expand();TG.setHeaderColor("#9AA6EE");TG.setBackgroundColor("#EEF0FB")}catch(e){}
-  const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!names[0]){names[0]=u.first_name||"";}}
+function tgInit(){
+  const w=window.Telegram&&window.Telegram.WebApp;if(TG||!w||!w.initData)return;TG=w;
+  try{TG.ready();TG.expand();TG.setHeaderColor("#9AA6EE");TG.setBackgroundColor("#EEF0FB");TG.BackButton.onClick(goHome)}catch(e){}
+  const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!names[0])names[0]=u.first_name||"";
+  document.querySelectorAll("[data-home]").forEach(b=>b.hidden=true);
+  if(!$("vHome").hidden)renderHome();
+  tryStart();
+}
+window.__tgInit=tgInit;
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const nm=k=>names[k]||(k?"Второй игрок":"Первый игрок");
@@ -258,8 +265,7 @@ function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclic
 function show(v){["vHome","vSwipe","vPlay"].forEach(id=>$(id).hidden=id!==v);window.scrollTo({top:0});
   if(TG){try{v==="vHome"?TG.BackButton.hide():TG.BackButton.show()}catch(e){}}}
 function goHome(){show("vHome");renderHome()}
-document.querySelectorAll("[data-home]").forEach(b=>{b.onclick=goHome;if(TG)b.hidden=true});
-if(TG){try{TG.BackButton.onClick(goHome)}catch(e){}}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
 $("logo").onclick=goHome;
 
 /* home */
@@ -388,13 +394,16 @@ function saveHist(){
 
 /* data */
 let startDone=false;
+function tryStart(){if(startDone||!TG||!CARDS.length)return;startDone=true;
+  const sp=TG.initDataUnsafe&&TG.initDataUnsafe.start_param;const sc=sp&&CARDS.find(c=>c.id===sp);if(sc){openPlay(sc);return true}}
 function onCards(list){CARDS=list;loadState="ready";
-  if(!startDone){startDone=true;const sp=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.start_param;const sc=sp&&CARDS.find(c=>c.id===sp);if(sc){openPlay(sc);return}}
+  if(tryStart())return;
   if(!$("vHome").hidden)renderHome();
   if(!$("vSwipe").hidden)renderSwipe();
   if(current)current=CARDS.find(c=>c.id===current.id)||current;
 }
 renderHome();
+tgInit();
 (async()=>{
   const timer=setTimeout(()=>{if(loadState==="loading"){loadState="off";renderHome()}},10000);
   const db=await (window.claude?.use?window.claude.use("db"):Promise.resolve(null));
