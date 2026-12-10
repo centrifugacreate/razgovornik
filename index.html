@@ -32,16 +32,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);border-bottom:1px solid #7F8BD8}
 .bar .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .logo{all:unset;cursor:pointer;font:500 26px/1 var(--serif);letter-spacing:-.01em}
-.seg{display:inline-flex;background:rgba(255,255,255,.45);border-radius:999px;padding:3px}
-.seg button{border:0;background:transparent;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.back-btn{border:0;background:rgba(255,255,255,.55);border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px;cursor:pointer}
 </style>
 <header class="bar"><div class="in">
   <button class="logo" id="logo">Разговорник</button>
-  <div class="seg" role="group" aria-label="Для кого">
-    <button data-mode="couple" aria-pressed="true">Для пары</button>
-    <button data-mode="friends" aria-pressed="false">С друзьями</button>
-  </div>
+  <button class="back-btn" id="backBtn" hidden>Назад</button>
 </div></header>
 
 <main>
@@ -60,7 +55,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(22,22,29,.45)}
 .spine::before{top:26px}.spine::after{bottom:8px}
 .spine .n{font-size:12px}
-.spine .v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.spine .v{position:absolute;left:50%;bottom:16px;transform-origin:0 50%;transform:rotate(-90deg);font-size:14px;line-height:1;white-space:nowrap;letter-spacing:.01em}
 .spine .v i{font:italic 16px var(--serif)}
 .spine[aria-pressed="true"]{transform:translateY(-12px)}
 .shelf.picked .spine[aria-pressed="false"]{opacity:.55}
@@ -92,6 +87,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .band h3{position:relative;z-index:1;font:400 clamp(26px,6vw,34px)/1.08 var(--serif);margin:0;text-wrap:balance}
 .band .tag{position:relative;z-index:1;font-size:14px;margin-bottom:8px}
 .band .tag i{font-family:var(--serif)}
+.band .art{position:absolute;right:14px;top:14px;width:92px;height:92px;z-index:1}
+.band h3,.band .tag{padding-right:96px}
 .mini .body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px}
 .mini .body p{margin:0}
 .ask{font:italic 20px/1.3 var(--serif)}
@@ -113,14 +110,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .swipeCta p{margin:4px 0 0;color:#C9CBE0;max-width:36ch}
 .swipeCta .btn{background:#fff;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;border-radius:18px;min-height:118px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(160deg,#A7AEF0,var(--c));border:1px solid rgba(22,22,29,.12)}
+.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;border-radius:18px;min-height:132px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(160deg,#A7AEF0,var(--c));border:1px solid rgba(22,22,29,.12)}
 .tile::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.35;mix-blend-mode:soft-light;pointer-events:none}
 .tile>*{position:relative;z-index:1}
 .tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .tile .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-size:12px}
 .tile .top>span:first-child{min-width:0}
 .tile .top i{font-family:var(--serif)}
-.tile .today{background:#fff;border-radius:999px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.tile .art{position:absolute;right:10px;top:10px;width:50px;height:50px}
+.tile .top{padding-right:52px}
+.tile .meta{flex-wrap:nowrap;gap:3px}
+.tile .meta .today{background:#fff;padding:1px 6px;font-size:11.5px}
 .tile .bot{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .tile .t{font:400 17px/1.15 var(--serif);text-wrap:balance}
 .meta{display:flex;gap:4px;flex-wrap:wrap}
@@ -158,7 +158,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <section id="vSwipe" hidden>
 <style>
-.top2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
+.top2{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding-block:14px}
 .stack{position:relative;height:min(520px,70vh);touch-action:pan-y}
 .stack .mini{position:absolute;inset:0;transition:transform .3s ease,opacity .3s ease;user-select:none;cursor:grab;box-shadow:0 20px 40px -28px rgba(30,30,70,.5)}
 .stack .mini.under{transform:scale(.95) translateY(14px);opacity:.7;pointer-events:none}
@@ -170,7 +170,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .done{text-align:center;padding:60px 0;display:flex;flex-direction:column;gap:14px;align-items:center}
 </style>
 <div class="in">
-  <div class="top2"><button class="btn txt" data-home>На главную</button><span class="soft" id="left"></span></div>
+  <div class="top2"><span class="soft" id="left"></span></div>
   <div class="stack" id="stack"></div>
   <div class="votes" id="votes">
     <button class="btn ghost" id="voteNo">Не цепляет</button>
@@ -181,11 +181,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <section id="vPlay" hidden>
 <style>
-.flip{perspective:1600px;padding-bottom:56px}
-.inner{display:grid;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
-.flip.flipped .inner{transform:rotateY(180deg)}
-.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.back{transform:rotateY(180deg);background:var(--paper);border-radius:24px;border:1px solid var(--rule);padding:24px;display:flex;flex-direction:column;gap:18px;min-height:420px}
+.flip{padding:16px 0 56px}
+.inner{display:block}
+.flip .back{display:none}.flip.flipped .back{display:flex;animation:turn .35s ease}.flip.flipped #front{display:none}
+@keyframes turn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+.back{background:var(--paper);border-radius:24px;border:1px solid var(--rule);padding:24px;display:flex;flex-direction:column;gap:18px;min-height:420px}
 .b-q{margin:0;font:italic 17px/1.35 var(--serif);color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--rule)}
 .b-main{flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center}
 .b-main h4{font:400 clamp(24px,5vw,30px)/1.15 var(--serif);margin:0;text-wrap:balance}
@@ -202,7 +203,6 @@ textarea{font:italic 21px/1.3 var(--serif);color:var(--ink);background:#F6F7FD;b
 @media (max-width:520px){.pair{grid-template-columns:1fr}}
 </style>
 <div class="in">
-  <div class="top2"><button class="btn txt" data-home>На главную</button></div>
   <div class="flip" id="flip"><div class="inner">
     <div class="face" id="front"></div>
     <div class="face back" id="back"></div>
@@ -234,7 +234,7 @@ function tgInit(){
   const w=window.Telegram&&window.Telegram.WebApp;if(TG||!w||!w.initData)return;TG=w;
   try{TG.ready();TG.expand();TG.setHeaderColor("#9AA6EE");TG.setBackgroundColor("#EEF0FB");TG.BackButton.onClick(goHome)}catch(e){}
   const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!names[0])names[0]=u.first_name||"";
-  document.querySelectorAll("[data-home]").forEach(b=>b.hidden=true);
+  $("backBtn").hidden=true;if(!$("vHome").hidden)TG.BackButton.hide();else TG.BackButton.show();
   if(!$("vHome").hidden)renderHome();
   tryStart();
 }
@@ -242,7 +242,7 @@ window.__tgInit=tgInit;
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const nm=k=>names[k]||(k?"Второй игрок":"Первый игрок");
-const fits=c=>c.m==="b"||(mode==="couple"?c.m==="c":c.m==="f");
+const fits=c=>true;
 const unis=()=>[...new Set(CARDS.filter(fits).map(c=>c.cat))];
 const colorOf=cat=>{const all=[...new Set(CARDS.map(c=>c.cat))];return COLORS[Math.max(0,all.indexOf(cat))%COLORS.length]};
 const inUni=c=>fits(c)&&(!uni||c.cat===uni);
@@ -253,19 +253,30 @@ const uniLabel=cat=>{const w=String(cat).split(" ");return w.length>1?`${esc(w[0
 
 function cardHtml(c,extra){
   return `<article class="mini" style="--c:${colorOf(c.cat)}">
-    <div class="band"><div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3><div style="position:relative;z-index:1;margin-top:10px">${meta(c)}</div></div>
+    <div class="band">${ill(c,"art")}<div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3><div style="position:relative;z-index:1;margin-top:10px">${meta(c)}</div></div>
     <div class="body">${c.s?`<p>${esc(c.s)}</p>`:""}${c.a?`<p class="ask">${esc(c.a)}</p>`:""}${extra||""}</div>
   </article>`;
 }
+const K='stroke="#16161D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const ILL={
+ saloon:`<path ${K} fill="#E0A46A" d="M8 68 Q50 86 92 68 Q86 60 74 63 L70 38 Q66 26 57 33 Q50 39 43 33 Q34 26 30 38 L26 63 Q14 60 8 68Z"/><path ${K} fill="#8C4F2B" d="M28 56 Q50 64 72 56 L71 50 Q50 57 29 50Z"/><path ${K} fill="#FFD15C" d="M50 4 l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/>`,
+ worm:`<rect ${K} x="24" y="28" width="52" height="60" rx="12" fill="rgba(255,255,255,.55)"/><rect ${K} x="28" y="16" width="44" height="14" rx="4" fill="#fff"/><path d="M34 74 q8-12 16 0 t16 0" fill="none" stroke="#16161D" stroke-width="13" stroke-linecap="round"/><path d="M34 74 q8-12 16 0 t16 0" fill="none" stroke="#FF8FB1" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="73" r="2.2" fill="#16161D"/><path ${K} fill="#9BD67C" d="M44 46 q6-10 12 0 q-6 6-12 0z"/>`,
+ heir:`<path ${K} fill="#FFD15C" d="M16 74 L20 30 L36 50 L50 20 L64 50 L80 30 L84 74Z"/><rect ${K} x="16" y="74" width="68" height="12" rx="3" fill="#FFB84D"/><circle ${K} cx="50" cy="58" r="6" fill="#FF8FB1"/><circle ${K} cx="31" cy="64" r="4" fill="#A7AEF0"/><circle ${K} cx="69" cy="64" r="4" fill="#8FDCD1"/>`,
+ coffee:`<path ${K} fill="#fff" d="M22 38 H70 V60 Q70 80 46 80 Q22 80 22 60Z"/><path ${K} fill="none" d="M70 44 q14 0 14 10 t-14 10"/><ellipse ${K} cx="46" cy="86" rx="32" ry="6" fill="#fff"/><path ${K} fill="none" d="M40 40 l6 12 -6 8 8 10"/><path ${K} fill="none" d="M36 30 q-4-8 2-14 M50 30 q-4-8 2-14"/>`,
+ tournament:`<path ${K} fill="none" d="M12 88 L86 10"/><path ${K} fill="#fff" d="M28 26 H72 V50 Q72 76 50 86 Q28 76 28 50Z"/><path ${K} fill="#FF8FB1" d="M50 26 H72 V50 Q72 76 50 86Z"/><path ${K} fill="#FFD15C" d="M80 8 l10 -2 -2 10z"/>`,
+ eternity:`<path ${K} fill="#fff" d="M28 12 H72 Q72 40 52 50 Q72 60 72 88 H28 Q28 60 48 50 Q28 40 28 12Z"/><path ${K} fill="#FFD15C" d="M36 80 Q42 66 50 64 Q58 66 64 80Z"/><path ${K} fill="#FFD15C" d="M40 26 H60 Q56 36 50 40 Q44 36 40 26Z"/><path ${K} fill="none" d="M22 12 H78 M22 88 H78"/>`
+};
+const ill=(c,cls)=>{const k=ILL[c.img||c.id];return k?`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${k}</svg>`:""};
 const meta=c=>c.time||c.age?`<span class="meta">${c.time?`<span>${c.time} мин</span>`:""}${c.age?`<span class="age">${esc(c.age)}</span>`:""}</span>`:"";
 function rowHtml(c,right){return `<li><button data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="dot"></span><span class="t">${esc(c.t)}</span><span class="u">${right??uniLabel(c.cat)}</span></button></li>`}
 function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)))}
 
 /* views */
 function show(v){["vHome","vSwipe","vPlay"].forEach(id=>$(id).hidden=id!==v);window.scrollTo({top:0});
+  $("backBtn").hidden=v==="vHome"||!!TG;
   if(TG){try{v==="vHome"?TG.BackButton.hide():TG.BackButton.show()}catch(e){}}}
 function goHome(){show("vHome");renderHome()}
-document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
+$("backBtn").onclick=goHome;
 $("logo").onclick=goHome;
 
 /* home */
@@ -289,7 +300,7 @@ function renderHome(){
 
   const t=todayCard(),all=CARDS.filter(inUni);
   const toc=t&&inUni(t)?[t,...all.filter(c=>c!==t)]:all;
-  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="top"><span>${uniLabel(c.cat)}</span>${c===t?'<span class="today">Сегодня</span>':""}</span><span class="bot"><span class="t">${esc(c.t)}</span>${meta(c)}</span></button>`).join("");
+  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}">${ill(c,"art")}<span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot"><span class="t">${esc(c.t)}</span><span class="meta">${c===t?'<span class="today">Сегодня</span>':""}${meta(c).replace(/^<span class="meta">|<\/span>$/g,"")}</span></span></button>`).join("");
   $("grid").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)));
   $("tocEmpty").hidden=!!toc.length;
   $("tocEmpty").textContent=loadState==="loading"?"Загружаем колоду…":loadState==="off"?"Колода не открылась. Проверьте, что рядом со страницей лежит файл cards.json.":"В этой вселенной пока нет карт.";
@@ -304,10 +315,6 @@ function renderHome(){
   $("hist").hidden=!rows.length;$("histEmpty").hidden=!!rows.length;
 }
 
-function setMode(m){mode=m;store.set("aeb-mode",m);
-  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
-  if(!$("vHome").hidden)renderHome();if(!$("vSwipe").hidden)renderSwipe()}
-document.querySelectorAll(".seg button").forEach(b=>{b.onclick=()=>setMode(b.dataset.mode);b.setAttribute("aria-pressed",b.dataset.mode===mode)});
 
 /* swipe */
 const queue=()=>CARDS.filter(c=>inUni(c)&&votes[c.id]===undefined);
