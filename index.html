@@ -87,8 +87,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .band h3{position:relative;z-index:1;font:400 clamp(26px,6vw,34px)/1.08 var(--serif);margin:0;text-wrap:balance}
 .band .tag{position:relative;z-index:1;font-size:14px;margin-bottom:8px}
 .band .tag i{font-family:var(--serif)}
-.band .art{position:absolute;right:14px;top:14px;width:92px;height:92px;z-index:1}
-.band h3,.band .tag{padding-right:96px}
+.mini .cover{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;max-width:100%}
 .mini .body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px}
 .mini .body p{margin:0}
 .ask{font:italic 20px/1.3 var(--serif)}
@@ -110,15 +109,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .swipeCta p{margin:4px 0 0;color:#C9CBE0;max-width:36ch}
 .swipeCta .btn{background:#fff;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;border-radius:18px;min-height:132px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(160deg,#A7AEF0,var(--c));border:1px solid rgba(22,22,29,.12)}
+.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;border-radius:18px;min-height:118px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(160deg,#A7AEF0,var(--c));border:1px solid rgba(22,22,29,.12)}
 .tile::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.35;mix-blend-mode:soft-light;pointer-events:none}
 .tile>*{position:relative;z-index:1}
 .tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .tile .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-size:12px}
 .tile .top>span:first-child{min-width:0}
 .tile .top i{font-family:var(--serif)}
-.tile .art{position:absolute;right:10px;top:10px;width:50px;height:50px}
-.tile .top{padding-right:52px}
+.tile .thumb{display:block;width:calc(100% + 24px);margin:-12px -12px 0;aspect-ratio:3/2;object-fit:cover;max-width:none;position:relative;z-index:1}
 .tile .meta{flex-wrap:nowrap;gap:3px}
 .tile .meta .today{background:#fff;padding:1px 6px;font-size:11.5px}
 .tile .bot{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
@@ -253,20 +251,11 @@ const uniLabel=cat=>{const w=String(cat).split(" ");return w.length>1?`${esc(w[0
 
 function cardHtml(c,extra){
   return `<article class="mini" style="--c:${colorOf(c.cat)}">
-    <div class="band">${ill(c,"art")}<div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3><div style="position:relative;z-index:1;margin-top:10px">${meta(c)}</div></div>
+    ${pic(c,"cover")}<div class="band"><div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3><div style="position:relative;z-index:1;margin-top:10px">${meta(c)}</div></div>
     <div class="body">${c.s?`<p>${esc(c.s)}</p>`:""}${c.a?`<p class="ask">${esc(c.a)}</p>`:""}${extra||""}</div>
   </article>`;
 }
-const K='stroke="#16161D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const ILL={
- saloon:`<path ${K} fill="#E0A46A" d="M8 68 Q50 86 92 68 Q86 60 74 63 L70 38 Q66 26 57 33 Q50 39 43 33 Q34 26 30 38 L26 63 Q14 60 8 68Z"/><path ${K} fill="#8C4F2B" d="M28 56 Q50 64 72 56 L71 50 Q50 57 29 50Z"/><path ${K} fill="#FFD15C" d="M50 4 l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/>`,
- worm:`<rect ${K} x="24" y="28" width="52" height="60" rx="12" fill="rgba(255,255,255,.55)"/><rect ${K} x="28" y="16" width="44" height="14" rx="4" fill="#fff"/><path d="M34 74 q8-12 16 0 t16 0" fill="none" stroke="#16161D" stroke-width="13" stroke-linecap="round"/><path d="M34 74 q8-12 16 0 t16 0" fill="none" stroke="#FF8FB1" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="73" r="2.2" fill="#16161D"/><path ${K} fill="#9BD67C" d="M44 46 q6-10 12 0 q-6 6-12 0z"/>`,
- heir:`<path ${K} fill="#FFD15C" d="M16 74 L20 30 L36 50 L50 20 L64 50 L80 30 L84 74Z"/><rect ${K} x="16" y="74" width="68" height="12" rx="3" fill="#FFB84D"/><circle ${K} cx="50" cy="58" r="6" fill="#FF8FB1"/><circle ${K} cx="31" cy="64" r="4" fill="#A7AEF0"/><circle ${K} cx="69" cy="64" r="4" fill="#8FDCD1"/>`,
- coffee:`<path ${K} fill="#fff" d="M22 38 H70 V60 Q70 80 46 80 Q22 80 22 60Z"/><path ${K} fill="none" d="M70 44 q14 0 14 10 t-14 10"/><ellipse ${K} cx="46" cy="86" rx="32" ry="6" fill="#fff"/><path ${K} fill="none" d="M40 40 l6 12 -6 8 8 10"/><path ${K} fill="none" d="M36 30 q-4-8 2-14 M50 30 q-4-8 2-14"/>`,
- tournament:`<path ${K} fill="none" d="M12 88 L86 10"/><path ${K} fill="#fff" d="M28 26 H72 V50 Q72 76 50 86 Q28 76 28 50Z"/><path ${K} fill="#FF8FB1" d="M50 26 H72 V50 Q72 76 50 86Z"/><path ${K} fill="#FFD15C" d="M80 8 l10 -2 -2 10z"/>`,
- eternity:`<path ${K} fill="#fff" d="M28 12 H72 Q72 40 52 50 Q72 60 72 88 H28 Q28 60 48 50 Q28 40 28 12Z"/><path ${K} fill="#FFD15C" d="M36 80 Q42 66 50 64 Q58 66 64 80Z"/><path ${K} fill="#FFD15C" d="M40 26 H60 Q56 36 50 40 Q44 36 40 26Z"/><path ${K} fill="none" d="M22 12 H78 M22 88 H78"/>`
-};
-const ill=(c,cls)=>{const k=ILL[c.img||c.id];return k?`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${k}</svg>`:""};
+const pic=(c,cls)=>`<img class="${cls}" src="img/${encodeURIComponent(c.img||c.id)}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
 const meta=c=>c.time||c.age?`<span class="meta">${c.time?`<span>${c.time} мин</span>`:""}${c.age?`<span class="age">${esc(c.age)}</span>`:""}</span>`:"";
 function rowHtml(c,right){return `<li><button data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="dot"></span><span class="t">${esc(c.t)}</span><span class="u">${right??uniLabel(c.cat)}</span></button></li>`}
 function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)))}
@@ -300,7 +289,7 @@ function renderHome(){
 
   const t=todayCard(),all=CARDS.filter(inUni);
   const toc=t&&inUni(t)?[t,...all.filter(c=>c!==t)]:all;
-  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}">${ill(c,"art")}<span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot"><span class="t">${esc(c.t)}</span><span class="meta">${c===t?'<span class="today">Сегодня</span>':""}${meta(c).replace(/^<span class="meta">|<\/span>$/g,"")}</span></span></button>`).join("");
+  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}">${pic(c,"thumb")}<span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot"><span class="t">${esc(c.t)}</span><span class="meta">${c===t?'<span class="today">Сегодня</span>':""}${meta(c).replace(/^<span class="meta">|<\/span>$/g,"")}</span></span></button>`).join("");
   $("grid").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)));
   $("tocEmpty").hidden=!!toc.length;
   $("tocEmpty").textContent=loadState==="loading"?"Загружаем колоду…":loadState==="off"?"Колода не открылась. Проверьте, что рядом со страницей лежит файл cards.json.":"В этой вселенной пока нет карт.";
