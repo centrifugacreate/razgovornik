@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Разговорник</title>
 <meta name="claude:search" content="Разговорник: игра для пары или друзей. Карты дают роли и выдуманную ситуацию из разных вселенных, идеи можно листать и смахивать вправо или влево, а потом обсуждать: каждый тайно пишет ответ, затем оба открываются и идут наводящие вопросы. Светлая лавандовая страница с приветствием на градиенте, цветными плашками вселенных и оглавлением из карточек по две в ряд.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Golos+Text:wght@400;500;600&display=swap">
 <style>
@@ -226,6 +227,11 @@ let history=store.get("aeb-hist3",[]);
 let current=null,phase="front",answers=["",""],qi=0;
 
 const $=id=>document.getElementById(id);
+const TG=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?window.Telegram.WebApp:null;
+const BOT_LINK="https://t.me/razzgovornik_bot/razgovornik";
+const haptic=t=>{try{TG&&TG.HapticFeedback.impactOccurred(t||"light")}catch(e){}};
+if(TG){try{TG.ready();TG.expand();TG.setHeaderColor("#9AA6EE");TG.setBackgroundColor("#EEF0FB")}catch(e){}
+  const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!names[0]){names[0]=u.first_name||"";}}
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const nm=k=>names[k]||(k?"Второй игрок":"Первый игрок");
@@ -249,9 +255,11 @@ function rowHtml(c,right){return `<li><button data-id="${esc(c.id)}" style="--c:
 function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)))}
 
 /* views */
-function show(v){["vHome","vSwipe","vPlay"].forEach(id=>$(id).hidden=id!==v);window.scrollTo({top:0})}
+function show(v){["vHome","vSwipe","vPlay"].forEach(id=>$(id).hidden=id!==v);window.scrollTo({top:0});
+  if(TG){try{v==="vHome"?TG.BackButton.hide():TG.BackButton.show()}catch(e){}}}
 function goHome(){show("vHome");renderHome()}
-document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
+document.querySelectorAll("[data-home]").forEach(b=>{b.onclick=goHome;if(TG)b.hidden=true});
+if(TG){try{TG.BackButton.onClick(goHome)}catch(e){}}
 $("logo").onclick=goHome;
 
 /* home */
@@ -313,7 +321,7 @@ function renderSwipe(){
 }
 function vote(v){
   const el=$("stack").querySelector(".mini:not(.under)");if(!el)return;
-  votes[el.dataset.id]=v;store.set("rz-votes",votes);
+  votes[el.dataset.id]=v;store.set("rz-votes",votes);haptic(v>0?"medium":"light");
   el.style.transform=`translateX(${v*130}%) rotate(${v*18}deg)`;el.style.opacity="0";
   setTimeout(renderSwipe,260);
 }
@@ -334,7 +342,9 @@ function openPlay(c,saved){
   if(!c)return;current=c;qi=0;
   answers=saved||["",""];phase=saved?"reveal":"front";
   show("vPlay");$("flip").classList.toggle("flipped",!!saved);
-  $("front").innerHTML=cardHtml(c,`<div class="row"><button class="btn" id="go">Начать обсуждение</button></div>`);
+  $("front").innerHTML=cardHtml(c,`<div class="row"><button class="btn" id="go">Начать обсуждение</button>${TG?`<button class="btn ghost" id="share">Отправить карту</button>`:""}</div>`);
+  if($("share"))$("share").onclick=()=>{const link=BOT_LINK+"?startapp="+encodeURIComponent(c.id);
+    TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Давай обсудим: «"+c.t+"»"))};
   $("go").onclick=()=>{phase="answer0";renderBack();$("flip").classList.add("flipped");focusLater()};
   renderBack();
 }
@@ -377,7 +387,9 @@ function saveHist(){
 }
 
 /* data */
+let startDone=false;
 function onCards(list){CARDS=list;loadState="ready";
+  if(!startDone){startDone=true;const sp=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.start_param;const sc=sp&&CARDS.find(c=>c.id===sp);if(sc){openPlay(sc);return}}
   if(!$("vHome").hidden)renderHome();
   if(!$("vSwipe").hidden)renderSwipe();
   if(current)current=CARDS.find(c=>c.id===current.id)||current;
