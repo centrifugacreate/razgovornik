@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Разговорник</title>
+<meta name="claude:search" content="Разговорник: игра для пары или друзей. Карты дают роли и выдуманную ситуацию из разных вселенных, идеи можно листать и смахивать вправо или влево, а потом обсуждать: каждый тайно пишет ответ, затем оба открываются и идут наводящие вопросы. Светлая лавандовая страница с приветствием на градиенте, цветными плашками вселенных и оглавлением из карточек по две в ряд.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* VOICE: тёплое приложение для вечернего разговора, игриво, без шума
+   IDEA: карманный разговорник с оглавлением: главы-вселенные, карты-статьи
+   PICTURE: зернистый закатный градиент приветствия и карты с той же зернистой шапкой
+   COLOUR and TYPE: лавандовый фон, барвинковая шапка, цветные плашки вселенных; Playfair Display для заголовков и курсива, Golos Text для текста
+   LAYOUT: одна колонка до 640px: шапка, приветствие, вселенные, карта дня, листать, оглавление, списки */
+:root{color-scheme:light;--bg:#EEF0FB;--bar:#9AA6EE;--paper:#FFFFFF;--ink:#16161D;--soft:#5D6080;--rule:#DCDFF3;
+  --serif:"June","Playfair Display",Georgia,serif;--sans:"Golos Text",system-ui,sans-serif;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h2{font:400 30px/1.1 var(--serif);margin:0;letter-spacing:-.01em}
+h2 i,h1 i{font-style:italic}
+.soft{color:var(--soft)}
+</style></head><body>
+
+<style>
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);border-bottom:1px solid #7F8BD8}
+.bar .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.logo{all:unset;cursor:pointer;font:500 26px/1 var(--serif);letter-spacing:-.01em}
+.seg{display:inline-flex;background:rgba(255,255,255,.45);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+</style>
+<header class="bar"><div class="in">
+  <button class="logo" id="logo">Разговорник</button>
+  <div class="seg" role="group" aria-label="Для кого">
+    <button data-mode="couple" aria-pressed="true">Для пары</button>
+    <button data-mode="friends" aria-pressed="false">С друзьями</button>
+  </div>
+</div></header>
+
+<main>
+<section id="vHome">
+<style>
+.hello{position:relative;overflow:hidden;background:linear-gradient(180deg,#A7AEF0 0%,#F3A6D2 45%,#FFB36B 100%)}
+.hello::after,.band::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.35;mix-blend-mode:soft-light;pointer-events:none}
+.hello .in{position:relative;z-index:1;padding-block:22px 20px;display:flex;flex-direction:column;gap:6px}
+.hello h1{font:400 clamp(32px,8.5vw,48px)/1.05 var(--serif);margin:0;color:#fff;letter-spacing:-.02em;text-wrap:balance}
+.hello p{margin:0;color:#fff;max-width:40ch;font-size:15px;line-height:1.35}
+.namebtn{all:unset;cursor:pointer;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:3px;width:max-content}
+.nameform{display:flex;gap:8px;flex-wrap:wrap}
+.nameform input{flex:1 1 140px;font:16px var(--sans);border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.85);color:var(--ink)}
+.shelf{display:flex;align-items:flex-end;gap:6px;padding-top:22px;border-bottom:4px solid var(--ink);margin-bottom:4px}
+.spine{all:unset;box-sizing:border-box;flex:1 1 0;max-width:70px;min-width:40px;height:var(--h);background:var(--c);border:1px solid rgba(22,22,29,.55);border-bottom:0;border-radius:6px 6px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 12px;transition:transform .25s ease,opacity .25s ease;position:relative;overflow:hidden}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(22,22,29,.45)}
+.spine::before{top:28px}.spine::after{bottom:8px}
+.spine .n{font-size:12px}
+.spine .v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:17px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.spine .v i{font:italic 19px var(--serif)}
+.spine[aria-pressed="true"]{transform:translateY(-12px)}
+.shelf.picked .spine[aria-pressed="false"]{opacity:.55}
+.spine:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 16px 4px;margin-inline:-16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;white-space:nowrap;border:1px solid rgba(22,22,29,.55);background:var(--c);border-radius:999px;padding:7px 15px 7px 12px;font-size:16px;cursor:pointer;min-height:40px;display:inline-flex;gap:6px;align-items:baseline}
+.chip i{font-family:var(--serif);font-size:17px}
+.chip[aria-pressed="false"]{background:transparent;border-color:rgba(22,22,29,.25);color:var(--soft)}
+.block{display:flex;flex-direction:column;gap:12px;padding-block:18px 6px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+</style>
+<div class="hello"><div class="in">
+  <h1 id="helloTitle">Привет!</h1>
+  <p>Выберите ситуацию, которой нет, и примерьте роли.</p>
+  <button class="namebtn" id="nameBtn">Как вас зовут?</button>
+  <form class="nameform" id="nameForm" hidden>
+    <input id="nm0" placeholder="Первое имя" aria-label="Первое имя">
+    <input id="nm1" placeholder="Второе имя" aria-label="Второе имя">
+  </form>
+</div></div>
+
+<div class="in">
+  <div class="shelf" id="shelf" role="group" aria-label="Вселенные"></div>
+
+<style>
+.mini{position:relative;border-radius:24px;overflow:hidden;background:var(--paper);border:1px solid var(--rule);display:flex;flex-direction:column}
+.band{position:relative;padding:22px 22px 18px;background:linear-gradient(160deg,#A7AEF0,var(--c))}
+.band h3{position:relative;z-index:1;font:400 clamp(26px,6vw,34px)/1.08 var(--serif);margin:0;text-wrap:balance}
+.band .tag{position:relative;z-index:1;font-size:14px;margin-bottom:8px}
+.band .tag i{font-family:var(--serif)}
+.mini .body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.mini .body p{margin:0}
+.ask{font:italic 20px/1.3 var(--serif)}
+.btn{border:0;border-radius:999px;padding:11px 20px;min-height:44px;font-size:16px;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.btn.txt{background:transparent;color:var(--soft);padding-inline:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.empty{margin:0;color:var(--soft)}
+</style>
+  <section class="block">
+    <div class="head"><h2><i>Оглавление</i></h2><span class="soft" id="tocCount"></span></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="tocEmpty" hidden></p>
+  </section>
+
+<style>
+.swipeCta{border-radius:24px;background:var(--ink);color:#fff;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.swipeCta h2{font-size:26px}
+.swipeCta p{margin:4px 0 0;color:#C9CBE0;max-width:36ch}
+.swipeCta .btn{background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;border-radius:20px;min-height:164px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(160deg,#A7AEF0,var(--c));border:1px solid rgba(22,22,29,.12)}
+.tile::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.35;mix-blend-mode:soft-light;pointer-events:none}
+.tile>*{position:relative;z-index:1}
+.tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tile .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-size:13px}
+.tile .top i{font-family:var(--serif)}
+.tile .today{background:#fff;border-radius:999px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.tile .bot{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.tile .t{font:400 19px/1.15 var(--serif);text-wrap:balance}
+.toc{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:20px;border:1px solid var(--rule);overflow:hidden}
+.toc li+li{border-top:1px solid var(--rule)}
+.toc button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 18px;cursor:pointer}
+.toc button:hover{background:#F6F7FD}
+.toc .dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid rgba(22,22,29,.4)}
+.toc .t{font:400 19px/1.2 var(--serif)}
+.toc .u{font-size:14px;color:var(--soft);white-space:nowrap}
+.toc .u i{font-family:var(--serif)}
+</style>
+  <section class="block">
+    <div class="swipeCta">
+      <div><h2>Листать <i>идеи</i></h2><p>Вправо то, что хочется обсудить, влево то, что не цепляет.</p></div>
+      <button class="btn" id="openSwipe">Начать</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Хочется <i>сыграть</i></h2>
+    <ul class="toc" id="liked" hidden></ul>
+    <p class="empty" id="likedEmpty">Сюда попадут идеи, которые вы смахнёте вправо.</p>
+  </section>
+
+  <section class="block" style="padding-bottom:56px">
+    <h2>Уже <i>обсудили</i></h2>
+    <ul class="toc" id="hist" hidden></ul>
+    <p class="empty" id="histEmpty">Здесь появятся карты, которые вы обсудили. Хранится только в этом браузере.</p>
+  </section>
+</div>
+</section>
+
+<section id="vSwipe" hidden>
+<style>
+.top2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
+.stack{position:relative;height:min(520px,70vh);touch-action:pan-y}
+.stack .mini{position:absolute;inset:0;transition:transform .3s ease,opacity .3s ease;user-select:none;cursor:grab;box-shadow:0 20px 40px -28px rgba(30,30,70,.5)}
+.stack .mini.under{transform:scale(.95) translateY(14px);opacity:.7;pointer-events:none}
+.stack .mini .body{flex:1}
+.stamp{position:absolute;top:18px;z-index:2;font:500 18px var(--sans);padding:6px 14px;border-radius:999px;background:#fff;border:2px solid var(--ink);opacity:0}
+.stamp.yes{right:18px}.stamp.no{left:18px}
+.votes{display:flex;justify-content:center;gap:14px;padding-block:20px 48px}
+.votes .btn{min-width:140px}
+.done{text-align:center;padding:60px 0;display:flex;flex-direction:column;gap:14px;align-items:center}
+</style>
+<div class="in">
+  <div class="top2"><button class="btn txt" data-home>На главную</button><span class="soft" id="left"></span></div>
+  <div class="stack" id="stack"></div>
+  <div class="votes" id="votes">
+    <button class="btn ghost" id="voteNo">Не цепляет</button>
+    <button class="btn" id="voteYes">Хочу обсудить</button>
+  </div>
+</div>
+</section>
+
+<section id="vPlay" hidden>
+<style>
+.flip{perspective:1600px;padding-bottom:56px}
+.inner{display:grid;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg);background:var(--paper);border-radius:24px;border:1px solid var(--rule);padding:24px;display:flex;flex-direction:column;gap:18px;min-height:420px}
+.b-q{margin:0;font:italic 17px/1.35 var(--serif);color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.b-main{flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.b-main h4{font:400 clamp(24px,5vw,30px)/1.15 var(--serif);margin:0;text-wrap:balance}
+.b-main p{margin:0}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:14px;color:var(--soft)}
+textarea{font:italic 21px/1.3 var(--serif);color:var(--ink);background:#F6F7FD;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;width:100%;min-height:110px;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{background:#F6F7FD;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ans small{font-size:14px;color:var(--soft)}
+.ans div{font:italic 20px/1.25 var(--serif);overflow-wrap:anywhere}
+.pair.sm .ans div{font-size:16px}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
+</style>
+<div class="in">
+  <div class="top2"><button class="btn txt" data-home>На главную</button></div>
+  <div class="flip" id="flip"><div class="inner">
+    <div class="face" id="front"></div>
+    <div class="face back" id="back"></div>
+  </div></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const COLORS=["#FFB36B","#D8E86A","#F3A6D2","#A7AEF0","#8FDCD1","#FF8A73"];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+let CARDS=[],loadState="loading";
+let mode=store.get("aeb-mode","couple");
+let uni=store.get("rz-uni","");
+let votes=store.get("rz-votes",{});
+let names=store.get("aeb-names",["",""]);
+if(names[0]==="Аня"&&names[1]==="Миша")names=["",""];
+let history=store.get("aeb-hist3",[]);
+let current=null,phase="front",answers=["",""],qi=0;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
+const nm=k=>names[k]||(k?"Второй игрок":"Первый игрок");
+const fits=c=>c.m==="b"||(mode==="couple"?c.m==="c":c.m==="f");
+const unis=()=>[...new Set(CARDS.filter(fits).map(c=>c.cat))];
+const colorOf=cat=>{const all=[...new Set(CARDS.map(c=>c.cat))];return COLORS[Math.max(0,all.indexOf(cat))%COLORS.length]};
+const inUni=c=>fits(c)&&(!uni||c.cat===uni);
+const pad=n=>String(n).padStart(2,"0");
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function todayCard(){const d=new Date(),p=CARDS.filter(c=>fits(c)&&votes[c.id]!==-1);return p.length?p[hash(d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+mode)%p.length]:null}
+const uniLabel=cat=>{const w=String(cat).split(" ");return w.length>1?`${esc(w[0])} <i>${esc(w.slice(1).join(" "))}</i>`:`<i>${esc(cat)}</i>`};
+
+function cardHtml(c,extra){
+  return `<article class="mini" style="--c:${colorOf(c.cat)}">
+    <div class="band"><div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3></div>
+    <div class="body">${c.s?`<p>${esc(c.s)}</p>`:""}${c.a?`<p class="ask">${esc(c.a)}</p>`:""}${extra||""}</div>
+  </article>`;
+}
+function rowHtml(c,right){return `<li><button data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="dot"></span><span class="t">${esc(c.t)}</span><span class="u">${right??uniLabel(c.cat)}</span></button></li>`}
+function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)))}
+
+/* views */
+function show(v){["vHome","vSwipe","vPlay"].forEach(id=>$(id).hidden=id!==v);window.scrollTo({top:0})}
+function goHome(){show("vHome");renderHome()}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
+$("logo").onclick=goHome;
+
+/* home */
+function renderHello(){
+  const a=names[0],b=names[1];
+  $("helloTitle").innerHTML=a||b?`Привет, <i>${esc([a,b].filter(Boolean).join(" и "))}</i>`:"Привет!";
+  $("nameBtn").textContent=a||b?"Изменить имена":"Как вас зовут?";
+}
+$("nameBtn").onclick=()=>{const f=$("nameForm");f.hidden=!f.hidden;$("nm0").value=names[0];$("nm1").value=names[1];if(!f.hidden)$("nm0").focus()};
+$("nameForm").onsubmit=e=>{e.preventDefault();$("nameForm").hidden=true};
+["nm0","nm1"].forEach((id,k)=>$(id).oninput=e=>{names[k]=e.target.value.trim();store.set("aeb-names",names);renderHello()});
+
+function renderHome(){
+  renderHello();
+  const list=unis();if(uni&&!list.includes(uni))uni="";
+  const H=[188,160,206,172,196,150,182];
+  const books=[{u:"",label:"Все <i>вселенные</i>",c:"#fff",n:CARDS.filter(fits).length},...list.map(u=>({u,label:uniLabel(u),c:colorOf(u),n:CARDS.filter(c=>fits(c)&&c.cat===u).length}))];
+  $("shelf").classList.toggle("picked",!!uni);
+  $("shelf").innerHTML=list.length>1?books.map((b,k)=>`<button class="spine" data-u="${esc(b.u)}" aria-pressed="${uni===b.u&&!!uni}" style="--c:${b.c};--h:${Math.max(H[k%H.length],(b.u||"Все вселенные").length*10+72)}px" aria-label="${esc(b.u||"Все вселенные")}"><span class="n">${b.n}</span><span class="v">${b.label}</span></button>`).join(""):"";
+  $("shelf").querySelectorAll(".spine").forEach(b=>b.onclick=()=>{uni=uni===b.dataset.u?"":b.dataset.u;store.set("rz-uni",uni);renderHome()});
+
+  const t=todayCard(),all=CARDS.filter(inUni);
+  const toc=t&&inUni(t)?[t,...all.filter(c=>c!==t)]:all;
+  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot">${c===t?'<span class="today">Карта дня</span>':""}<span class="t">${esc(c.t)}</span></span></button>`).join("");
+  $("grid").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)));
+  $("tocEmpty").hidden=!!toc.length;
+  $("tocEmpty").textContent=loadState==="loading"?"Загружаем колоду…":loadState==="off"?"Колода не открылась. Проверьте, что рядом со страницей лежит файл cards.json.":"В этой вселенной пока нет карт.";
+  $("tocCount").textContent=toc.length?toc.length+" "+plural(toc.length,"карта","карты","карт"):"";
+  const liked=CARDS.filter(c=>fits(c)&&votes[c.id]===1);
+  $("liked").innerHTML=liked.map(c=>rowHtml(c)).join("");bindRows($("liked"));
+  $("liked").hidden=!liked.length;$("likedEmpty").hidden=!!liked.length;
+  const rows=history.filter(h=>CARDS.some(c=>c.id===h.id));
+  $("hist").innerHTML=rows.map(h=>{const c=CARDS.find(x=>x.id===h.id),dd=new Date(h.date);return rowHtml(c,pad(dd.getDate())+"."+pad(dd.getMonth()+1)).replace(`data-id="${esc(c.id)}"`,`data-id="${esc(c.id)}" data-d="${h.date}"`)}).join("");
+  $("hist").querySelectorAll("button").forEach(b=>b.onclick=()=>{const h=history.find(x=>x.date===+b.dataset.d);
+    names=h.n.slice();openPlay(CARDS.find(c=>c.id===h.id),h.a.slice())});
+  $("hist").hidden=!rows.length;$("histEmpty").hidden=!!rows.length;
+}
+
+function setMode(m){mode=m;store.set("aeb-mode",m);
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+  if(!$("vHome").hidden)renderHome();if(!$("vSwipe").hidden)renderSwipe()}
+document.querySelectorAll(".seg button").forEach(b=>{b.onclick=()=>setMode(b.dataset.mode);b.setAttribute("aria-pressed",b.dataset.mode===mode)});
+
+/* swipe */
+const queue=()=>CARDS.filter(c=>inUni(c)&&votes[c.id]===undefined);
+function renderSwipe(){
+  const q=queue(),st=$("stack");
+  $("left").textContent=q.length?"Осталось "+q.length:"";
+  $("votes").hidden=!q.length;
+  if(!q.length){
+    const seen=CARDS.filter(inUni).length;
+    st.innerHTML=`<div class="done"><h2>Вы посмотрели <i>все идеи</i></h2><p class="soft">${seen?"Понравившиеся лежат на главной, в разделе «Хочется сыграть».":"В этой вселенной пока нет карт."}</p>
+      <div class="row">${seen?`<button class="btn ghost" id="again">Пересмотреть заново</button>`:""}<button class="btn" data-h2>На главную</button></div></div>`;
+    if($("again"))$("again").onclick=()=>{CARDS.filter(inUni).forEach(c=>delete votes[c.id]);store.set("rz-votes",votes);renderSwipe()};
+    st.querySelector("[data-h2]").onclick=goHome;return;
+  }
+  st.innerHTML=(q[1]?cardHtml(q[1]).replace('class="mini"','class="mini under"'):"")+cardHtml(q[0]).replace('<div class="band">','<span class="stamp no">Не то</span><span class="stamp yes">Хочу</span><div class="band">');
+  const el=st.lastElementChild;el.dataset.id=q[0].id;drag(el);
+}
+function vote(v){
+  const el=$("stack").querySelector(".mini:not(.under)");if(!el)return;
+  votes[el.dataset.id]=v;store.set("rz-votes",votes);
+  el.style.transform=`translateX(${v*130}%) rotate(${v*18}deg)`;el.style.opacity="0";
+  setTimeout(renderSwipe,260);
+}
+function drag(el){
+  let x0=null,dx=0;const yes=el.querySelector(".yes"),no=el.querySelector(".no");
+  el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition="none"};
+  el.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))};
+  el.onpointerup=el.onpointercancel=()=>{if(x0===null)return;x0=null;el.style.transition="";
+    if(Math.abs(dx)>90)vote(dx>0?1:-1);else{el.style.transform="";yes.style.opacity=no.style.opacity=0}};
+}
+$("openSwipe").onclick=()=>{show("vSwipe");renderSwipe()};
+$("voteYes").onclick=()=>vote(1);$("voteNo").onclick=()=>vote(-1);
+document.addEventListener("keydown",e=>{if($("vSwipe").hidden)return;if(e.key==="ArrowRight")vote(1);if(e.key==="ArrowLeft")vote(-1)});
+
+/* play */
+function openPlay(c,saved){
+  if(!c)return;current=c;qi=0;
+  answers=saved||["",""];phase=saved?"reveal":"front";
+  show("vPlay");$("flip").classList.toggle("flipped",!!saved);
+  $("front").innerHTML=cardHtml(c,`<div class="row"><button class="btn" id="go">Начать обсуждение</button></div>`);
+  $("go").onclick=()=>{phase="answer0";renderBack();$("flip").classList.add("flipped");focusLater()};
+  renderBack();
+}
+function focusLater(){setTimeout(()=>{const t=$("ans");if(t)t.focus({preventScroll:true})},500)}
+const pair=sm=>`<div class="pair${sm?" sm":""}"><div class="ans"><small>${esc(nm(0))}</small><div>${esc(answers[0])}</div></div><div class="ans"><small>${esc(nm(1))}</small><div>${esc(answers[1])}</div></div></div>`;
+function renderBack(){
+  const c=current,b=$("back");let main="",foot="";
+  if(phase==="front"){b.innerHTML="";return}
+  if(phase==="answer0"||phase==="answer1"){
+    const w=phase==="answer0"?0:1;
+    main=`<h4>Отвечает ${esc(nm(w))}</h4><p class="soft">${w?"Первый ответ уже спрятан. Напишите свой.":"Второй игрок пока не смотрит. Ответ спрячется, когда вы передадите телефон."}</p>
+      <div class="field"><label for="ans">Ваш ответ</label><textarea id="ans" placeholder="Я бы…"></textarea></div>`;
+    foot=`<button class="btn" id="next">${w?"Открыть оба ответа":"Спрятать и передать"}</button>`;
+  } else if(phase==="reveal"){
+    main=`<h4>Ваши ответы</h4>${pair()}<p class="soft">Каждый по очереди объясняет свой ответ, второй не перебивает.</p>`;
+    foot=`<button class="btn" id="next">К вопросам</button>`;
+  } else if(phase==="talk"){
+    main=`${pair(true)}<p class="soft">Вопрос ${qi+1} из ${c.q.length}</p><h4>${esc(c.q[qi])}</h4>`;
+    foot=`<button class="btn" id="next">${qi<c.q.length-1?"Следующий вопрос":"Завершить"}</button>${qi?`<button class="btn txt" id="prev">Назад</button>`:""}`;
+  } else {
+    main=`<h4>Карта обсуждена</h4><p class="soft">Ответы сохранились на главной, в разделе «Уже обсудили».</p>`;
+    foot=`<button class="btn" id="next">На главную</button><button class="btn ghost" id="again2">Сыграть ещё раз</button>`;
+  }
+  b.innerHTML=`<p class="b-q">${esc(c.a||c.t)}</p><div class="b-main">${main}</div><div class="row">${foot}</div>`;
+  if(phase.startsWith("answer"))$("next").onclick=()=>{const w=phase==="answer0"?0:1;answers[w]=$("ans").value.trim()||"Без ответа";
+    if(!w){phase="answer1";renderBack();focusLater()}else{phase="reveal";saveHist();renderBack()}};
+  if(phase==="reveal")$("next").onclick=()=>{phase=(c.q||[]).length?"talk":"done";renderBack()};
+  if(phase==="talk"){$("next").onclick=()=>{if(qi<c.q.length-1)qi++;else phase="done";renderBack()};if($("prev"))$("prev").onclick=()=>{qi--;renderBack()}}
+  if(phase==="done"){$("next").onclick=goHome;$("again2").onclick=()=>{answers=["",""];phase="answer0";renderBack();focusLater()}}
+}
+function saveHist(){
+  history=[{id:current.id,date:Date.now(),a:answers.slice(),n:[nm(0),nm(1)]},...history.filter(h=>!(h.id===current.id&&Date.now()-h.date<6e4))].slice(0,40);
+  store.set("aeb-hist3",history);
+}
+
+/* data */
+function onCards(list){CARDS=list;loadState="ready";
+  if(!$("vHome").hidden)renderHome();
+  if(!$("vSwipe").hidden)renderSwipe();
+  if(current)current=CARDS.find(c=>c.id===current.id)||current;
+}
+renderHome();
+(async()=>{
+  const timer=setTimeout(()=>{if(loadState==="loading"){loadState="off";renderHome()}},10000);
+  const db=await (window.claude?.use?window.claude.use("db"):Promise.resolve(null));
+  if(!db){
+    try{const r=await fetch("cards.json");if(!r.ok)throw 0;const list=await r.json();clearTimeout(timer);
+      onCards(list.filter(c=>c.t&&c.hidden!==true).sort((a,b)=>(a.order||0)-(b.order||0)));}
+    catch(e){clearTimeout(timer);loadState="off";renderHome()}
+    return}
+  db.collection("cards").orderBy("order").onSnapshot(
+    snap=>{clearTimeout(timer);onCards(snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.t&&c.hidden!==true))},
+    ()=>{clearTimeout(timer);loadState="off";renderHome()});
+})();
+}
+</script>
+</body></html>
