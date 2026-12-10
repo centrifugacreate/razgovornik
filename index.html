@@ -193,6 +193,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:14px;color:var(--soft)}
 textarea{font:italic 21px/1.3 var(--serif);color:var(--ink);background:#F6F7FD;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;width:100%;min-height:110px;resize:vertical}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.names input{font:16px var(--sans);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:#F6F7FD;color:var(--ink);width:100%}
+.cast{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.castrow{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;align-items:baseline}
+.castrow+.castrow{border-top:1px solid var(--rule)}
+.castrow .rl{font:italic 19px var(--serif);text-align:right}
+.castline{margin:0;color:var(--soft)}.castline b{font-weight:500;color:var(--ink)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ans{background:#F6F7FD;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .ans small{font-size:14px;color:var(--soft)}
@@ -252,7 +259,7 @@ const uniLabel=cat=>{const w=String(cat).split(" ");return w.length>1?`${esc(w[0
 function cardHtml(c,extra){
   return `<article class="mini" style="--c:${colorOf(c.cat)}">
     ${pic(c,"cover")}<div class="band"><div class="tag">${uniLabel(c.cat)}</div><h3>${esc(c.t)}</h3><div style="position:relative;z-index:1;margin-top:10px">${meta(c)}</div></div>
-    <div class="body">${c.s?`<p>${esc(c.s)}</p>`:""}${c.a?`<p class="ask">${esc(c.a)}</p>`:""}${extra||""}</div>
+    <div class="body">${c.s?`<p>${esc(c.s)}</p>`:""}${(c.roles||[]).length?`<p class="castline">Роли: <b>${esc(c.roles[0].n)}</b> и <b>${esc(c.roles[1].n)}</b></p>`:c.a?`<p class="ask">${esc(c.a)}</p>`:""}${extra||""}</div>
   </article>`;
 }
 const pic=(c,cls)=>`<img class="${cls}" src="img/${encodeURIComponent(c.img||c.id)}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
@@ -300,7 +307,7 @@ function renderHome(){
   const rows=history.filter(h=>CARDS.some(c=>c.id===h.id));
   $("hist").innerHTML=rows.map(h=>{const c=CARDS.find(x=>x.id===h.id),dd=new Date(h.date);return rowHtml(c,pad(dd.getDate())+"."+pad(dd.getMonth()+1)).replace(`data-id="${esc(c.id)}"`,`data-id="${esc(c.id)}" data-d="${h.date}"`)}).join("");
   $("hist").querySelectorAll("button").forEach(b=>b.onclick=()=>{const h=history.find(x=>x.date===+b.dataset.d);
-    names=h.n.slice();openPlay(CARDS.find(c=>c.id===h.id),h.a.slice())});
+    names=h.n.slice();openPlay(CARDS.find(c=>c.id===h.id),h.a.slice());if(h.r)roleOf=h.r.slice(),renderBack()});
   $("hist").hidden=!rows.length;$("histEmpty").hidden=!!rows.length;
 }
 
@@ -340,24 +347,42 @@ $("voteYes").onclick=()=>vote(1);$("voteNo").onclick=()=>vote(-1);
 document.addEventListener("keydown",e=>{if($("vSwipe").hidden)return;if(e.key==="ArrowRight")vote(1);if(e.key==="ArrowLeft")vote(-1)});
 
 /* play */
+let roleOf=[0,1];
+const roles=()=>current.roles||[];
+const rn=p=>roles().length?roles()[roleOf[p]].n:"";
+const who=p=>rn(p)?`${esc(nm(p))} <span class="soft">(${esc(rn(p))})</span>`:esc(nm(p));
 function openPlay(c,saved){
-  if(!c)return;current=c;qi=0;
+  if(!c)return;current=c;qi=0;roleOf=[0,1];
   answers=saved||["",""];phase=saved?"reveal":"front";
   show("vPlay");$("flip").classList.toggle("flipped",!!saved);
   $("front").innerHTML=cardHtml(c,`<div class="row"><button class="btn" id="go">Начать обсуждение</button>${TG?`<button class="btn ghost" id="share">Отправить карту</button>`:""}</div>`);
   if($("share"))$("share").onclick=()=>{const link=BOT_LINK+"?startapp="+encodeURIComponent(c.id);
     TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Давай обсудим: «"+c.t+"»"))};
-  $("go").onclick=()=>{phase="answer0";renderBack();$("flip").classList.add("flipped");focusLater()};
+  $("go").onclick=()=>{phase=roles().length?"setup":"answer0";renderBack();$("flip").classList.add("flipped");focusLater()};
   renderBack();
 }
-function focusLater(){setTimeout(()=>{const t=$("ans");if(t)t.focus({preventScroll:true})},500)}
-const pair=sm=>`<div class="pair${sm?" sm":""}"><div class="ans"><small>${esc(nm(0))}</small><div>${esc(answers[0])}</div></div><div class="ans"><small>${esc(nm(1))}</small><div>${esc(answers[1])}</div></div></div>`;
+function focusLater(){setTimeout(()=>{const t=$("ans");if(t)t.focus({preventScroll:true})},400)}
+const pair=sm=>`<div class="pair${sm?" sm":""}"><div class="ans"><small>${who(0)}</small><div>${esc(answers[0])}</div></div><div class="ans"><small>${who(1)}</small><div>${esc(answers[1])}</div></div></div>`;
 function renderBack(){
-  const c=current,b=$("back");let main="",foot="";
+  const c=current,b=$("back");let main="",foot="",head=esc(c.a||c.t);
   if(phase==="front"){b.innerHTML="";return}
-  if(phase==="answer0"||phase==="answer1"){
+  if(phase==="setup"){
+    head=esc(c.t);
+    main=`<h4>Кто кем будет?</h4><p class="soft">Роли не зависят от того, кто вы в жизни. Можно поменяться.</p>
+      <div class="names"><div class="field"><label for="pn0">Первый игрок</label><input id="pn0" placeholder="Имя" value="${esc(names[0])}"></div>
+      <div class="field"><label for="pn1">Второй игрок</label><input id="pn1" placeholder="Имя" value="${esc(names[1])}"></div></div>
+      <div class="cast">${[0,1].map(p=>`<div class="castrow"><span class="pl" id="pl${p}">${esc(nm(p))}</span><span class="rl">${esc(rn(p))}</span></div>`).join("")}</div>
+      <button class="btn ghost" id="swap">Поменяться ролями</button>`;
+    foot=`<button class="btn" id="next">Дальше</button>`;
+  } else if(phase==="brief0"||phase==="brief1"||phase==="show0"||phase==="show1"){
+    const p=+phase.slice(-1),open=phase.startsWith("show"),r=roles()[roleOf[p]];
+    head=esc(c.t);
+    main=open?`<p class="soft">${esc(nm(p))}, это видите только вы</p><h4>${esc(r.n)}</h4><p class="twist">${esc(r.s)}</p><p class="soft">Запомните это. Другой игрок этого не знает, рассказывать или нет, решаете вы.</p>`
+      :`<h4>${esc(nm(p))}, ваша тайная роль</h4><p class="soft">${p?"Теперь очередь второго игрока.":"Сначала первый игрок."} ${esc(nm(1-p))}, не подглядывайте.</p>`;
+    foot=open?`<button class="btn" id="next">${p?"Спрятать и начать":"Спрятать и передать телефон"}</button>`:`<button class="btn" id="next">Показать мою роль</button>`;
+  } else if(phase==="answer0"||phase==="answer1"){
     const w=phase==="answer0"?0:1;
-    main=`<h4>Отвечает ${esc(nm(w))}</h4><p class="soft">${w?"Первый ответ уже спрятан. Напишите свой.":"Второй игрок пока не смотрит. Ответ спрячется, когда вы передадите телефон."}</p>
+    main=`<h4>Отвечает ${who(w)}</h4><p class="soft">${w?"Первый ответ уже спрятан.":"Второй игрок пока не смотрит. Ответ спрячется, когда вы передадите телефон."} Отвечайте от лица своей роли.</p>
       <div class="field"><label for="ans">Ваш ответ</label><textarea id="ans" placeholder="Я бы…"></textarea></div>`;
     foot=`<button class="btn" id="next">${w?"Открыть оба ответа":"Спрятать и передать"}</button>`;
   } else if(phase==="reveal"){
@@ -368,23 +393,34 @@ function renderBack(){
     main=`<p class="soft">Поворот ${qi+1} из ${c.b.length}</p><p class="twist">${esc(tw.s)}</p><h4>${esc(tw.a)}</h4><p class="soft">Обсудите вслух, каждый в своей роли.</p>`;
     foot=`<button class="btn" id="next">${qi<c.b.length-1?"Что было дальше":(c.q||[]).length?"Выйти из роли":"Завершить"}</button>${qi?`<button class="btn txt" id="prev">Назад</button>`:""}`;
   } else if(phase==="real"){
-    main=`<p class="soft">А теперь без ролей</p><h4>${esc(c.q[0])}</h4>`;
+    main=`<p class="soft">А теперь без ролей</p><h4>${esc(c.q[0])}</h4><p class="soft">Отвечайте уже за себя настоящих.</p>`;
     foot=`<button class="btn" id="next">Завершить</button>`;
   } else {
     main=`<h4>Карта обсуждена</h4><p class="soft">Ответы сохранились на главной, в разделе «Уже обсудили».</p>`;
     foot=`<button class="btn" id="next">На главную</button><button class="btn ghost" id="again2">Сыграть ещё раз</button>`;
   }
-  b.innerHTML=`<p class="b-q">${esc(c.a||c.t)}</p><div class="b-main">${main}</div><div class="row">${foot}</div>`;
+  b.innerHTML=`<p class="b-q">${head}</p><div class="b-main">${main}</div><div class="row">${foot}</div>`;
+  window.scrollTo({top:0});
+  const go=ph=>{phase=ph;renderBack()};
+  if(phase==="setup"){
+    ["pn0","pn1"].forEach((id,k)=>$(id).oninput=e=>{names[k]=e.target.value.trim();store.set("aeb-names",names);$("pl"+k).textContent=nm(k)});
+    $("swap").onclick=()=>{roleOf=[roleOf[1],roleOf[0]];renderBack()};
+    $("next").onclick=()=>go("brief0");
+  }
+  if(phase==="brief0")$("next").onclick=()=>go("show0");
+  if(phase==="show0")$("next").onclick=()=>go("brief1");
+  if(phase==="brief1")$("next").onclick=()=>go("show1");
+  if(phase==="show1")$("next").onclick=()=>{go("answer0");focusLater()};
   if(phase.startsWith("answer"))$("next").onclick=()=>{const w=phase==="answer0"?0:1;answers[w]=$("ans").value.trim()||"Без ответа";
-    if(!w){phase="answer1";renderBack();focusLater()}else{phase="reveal";saveHist();renderBack()}};
+    if(!w){go("answer1");focusLater()}else{saveHist();go("reveal")}};
   const afterTwists=()=>(c.q||[]).length?"real":"done";
-  if(phase==="reveal")$("next").onclick=()=>{qi=0;phase=(c.b||[]).length?"twist":afterTwists();renderBack()};
-  if(phase==="twist"){$("next").onclick=()=>{if(qi<c.b.length-1)qi++;else phase=afterTwists();renderBack()};if($("prev"))$("prev").onclick=()=>{qi--;renderBack()}}
-  if(phase==="real")$("next").onclick=()=>{phase="done";renderBack()};
-  if(phase==="done"){$("next").onclick=goHome;$("again2").onclick=()=>{answers=["",""];phase="answer0";renderBack();focusLater()}}
+  if(phase==="reveal")$("next").onclick=()=>{qi=0;go((c.b||[]).length?"twist":afterTwists())};
+  if(phase==="twist"){$("next").onclick=()=>{if(qi<c.b.length-1){qi++;renderBack()}else go(afterTwists())};if($("prev"))$("prev").onclick=()=>{qi--;renderBack()}}
+  if(phase==="real")$("next").onclick=()=>go("done");
+  if(phase==="done"){$("next").onclick=goHome;$("again2").onclick=()=>{answers=["",""];go(roles().length?"setup":"answer0")}}
 }
 function saveHist(){
-  history=[{id:current.id,date:Date.now(),a:answers.slice(),n:[nm(0),nm(1)]},...history.filter(h=>!(h.id===current.id&&Date.now()-h.date<6e4))].slice(0,40);
+  history=[{id:current.id,date:Date.now(),a:answers.slice(),n:[nm(0),nm(1)],r:roleOf.slice()},...history.filter(h=>!(h.id===current.id&&Date.now()-h.date<6e4))].slice(0,40);
   store.set("aeb-hist3",history);
 }
 
@@ -402,12 +438,10 @@ renderHome();
 tgInit();
 (async()=>{
   const timer=setTimeout(()=>{if(loadState==="loading"){loadState="off";renderHome()}},10000);
+  try{const r=await fetch("cards.json",{cache:"no-cache"});if(!r.ok)throw 0;const list=await r.json();clearTimeout(timer);
+    onCards(list.filter(c=>c.t&&c.hidden!==true).sort((a,b)=>(a.order||0)-(b.order||0)));return}catch(e){}
   const db=await (window.claude?.use?window.claude.use("db"):Promise.resolve(null));
-  if(!db){
-    try{const r=await fetch("cards.json");if(!r.ok)throw 0;const list=await r.json();clearTimeout(timer);
-      onCards(list.filter(c=>c.t&&c.hidden!==true).sort((a,b)=>(a.order||0)-(b.order||0)));}
-    catch(e){clearTimeout(timer);loadState="off";renderHome()}
-    return}
+  if(!db){clearTimeout(timer);loadState="off";renderHome();return}
   db.collection("cards").orderBy("order").onSnapshot(
     snap=>{clearTimeout(timer);onCards(snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.t&&c.hidden!==true))},
     ()=>{clearTimeout(timer);loadState="off";renderHome()});
