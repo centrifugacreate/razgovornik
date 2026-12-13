@@ -263,7 +263,7 @@ function cardHtml(c,extra){
   </article>`;
 }
 const pic=(c,cls)=>`<img class="${cls}" src="img/${encodeURIComponent(c.img||c.id)}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
-const meta=c=>c.time||c.age?`<span class="meta">${c.time?`<span>${c.time} мин</span>`:""}${c.age?`<span class="age">${esc(c.age)}</span>`:""}</span>`:"";
+const meta=c=>"";
 function rowHtml(c,right){return `<li><button data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}"><span class="dot"></span><span class="t">${esc(c.t)}</span><span class="u">${right??uniLabel(c.cat)}</span></button></li>`}
 function bindRows(ul){ul.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)))}
 
@@ -296,7 +296,7 @@ function renderHome(){
 
   const t=todayCard(),all=CARDS.filter(inUni);
   const toc=t&&inUni(t)?[t,...all.filter(c=>c!==t)]:all;
-  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}">${pic(c,"thumb")}<span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot"><span class="t">${esc(c.t)}</span><span class="meta">${c===t?'<span class="today">Сегодня</span>':""}${meta(c).replace(/^<span class="meta">|<\/span>$/g,"")}</span></span></button>`).join("");
+  $("grid").innerHTML=toc.map(c=>`<button class="tile" data-id="${esc(c.id)}" style="--c:${colorOf(c.cat)}">${pic(c,"thumb")}<span class="top"><span>${uniLabel(c.cat)}</span></span><span class="bot"><span class="t">${esc(c.t)}</span>${c===t?'<span class="meta"><span class="today">Сегодня</span></span>':""}</span></button>`).join("");
   $("grid").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openPlay(CARDS.find(c=>c.id===b.dataset.id)));
   $("tocEmpty").hidden=!!toc.length;
   $("tocEmpty").textContent=loadState==="loading"?"Загружаем колоду…":loadState==="off"?"Колода не открылась. Проверьте, что рядом со страницей лежит файл cards.json.":"В этой вселенной пока нет карт.";
